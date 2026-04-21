@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atbash密码-加密解密工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link rel="stylesheet" href="styles.css"/>
+
+</head>
+<body>
+    <div class="container">
+        <nav id="nav">
+            <div class="header">
+                <div class="logo">
+                    <a href="#">Atbash密码加密解密工具</a>
+                </div>
+                <button class="foldMenu" id="foldMenu">☰</button>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link" data-action="encrypt"><i class="fas fa-lock"></i> 加密</a>
+                <a href="decipher.html" class="nav-link active" data-action="decrypt"><i class="fas fa-unlock"></i> 解密</a>
+            </div>
+        </nav>
+
+        <!-- 解密 -->
+        <div class="content-wrapper">            
+            <!-- 文本输入区域 -->
+            <section class="input-section">
+                <div class="section-title">
+                    <i class="fas fa-keyboard"></i> 输入文本
+                    <button class="clear-btn" id="clearInput">清空</button>
+                </div>
+                <textarea id="inputText" class="text-box" placeholder="请输入需要解密的文本..."></textarea>
+                <p class="example-text warning">目前只做了英文的加密，暂不支持中文加密。</p>
+                
+            </section>
+            <!-- 文本输出区域 -->
+            <section class="output-section">
+                <div class="section-title">
+                    <i class="fas fa-unlock"></i> 解密结果
+                    <button class="clear-btn" id="clearOutput">清空</button>
+                </div>
+                <textarea id="outputText" class="text-box output" placeholder="解密后的文本将显示在这里..." readonly></textarea>
+            </section>
+        </div>
+
+            <!-- 简介 -->
+            <div class="algorithm-info">
+                <div class="info-title">Atbash密码算法</div>
+                <p class="info-text">Atbash密码是一种简单的替换密码，其加密和解密使用相同的算法。它通过将字母表中的每个字母替换为与其位置相反的字母来实现加密。</p>
+                <p class="info-text">例如：A→Z, B→Y, C→X, ... , Z→A</p>
+            </div>
+        
+        <div class="button-container">
+            <button class="decrypt-btn" id="decryptBtn">
+                <i class="fas fa-key"></i> 执行解密
+            </button>
+        </div>
+    </div>
+    <script>
+
+        //导航栏交互
+        const foldMenuBtn = document.getElementById('foldMenu');
+        const navMenu = document.getElementById('navMenu');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        if(foldMenuBtn && navMenu){
+            foldMenuBtn.addEventListener('click', function(event){
+                event.stopPropagation();
+                navMenu.classList.toggle('show');               
+            });
+        }
+
+        document.addEventListener('click', function(event){
+            const isClick = event.target.closest('#nav');
+            if(isClick && window.innerWidth <= 768 && navMenu.classList.contains('show')){
+                navMenu.classList.remove('show');
+            }
+        });
+
+        //小屏幕下自动收起菜单
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(){
+                if(window.innerWidth <= 768){
+                    navMenu.classList.remove('show');
+                }
+            });
+        });
+
+        // 快捷键设计
+        document.addEventListener('keydown',function(event) {
+            if(event.ctrlKey && event.key === 'Enter'){
+                event.preventDefault();
+            }
+        })
+
+        // 清空输入
+        function clearInput() {
+            const inputText = document.getElementById('inputText');
+            if (inputText) {
+                inputText.value = '';
+            }
+        }
+        
+        // 清空输出
+        function clearOutput() {
+            const outputText = document.getElementById('outputText');
+            if (outputText) {
+                outputText.value = '';               
+            }
+        }
+
+        // Atbash解密算法 
+        function atbashDecrypt(text) {
+            let result = '';
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                
+                if (char >= 'A' && char <= 'Z') {
+                    // 大写字母转换：A->Z, B->Y, ..., Z->A
+                    result += String.fromCharCode('Z'.charCodeAt(0) - (char.charCodeAt(0) - 'A'.charCodeAt(0)));
+                } else if (char >= 'a' && char <= 'z') {
+                    // 小写字母转换：a->z, b->y, ..., z->a
+                    result += String.fromCharCode('z'.charCodeAt(0) - (char.charCodeAt(0) - 'a'.charCodeAt(0)));
+                } else {
+                    // 非字母字符保持不变
+                    result += char;
+                }
+            }
+            
+            return result;
+        }
+
+        // 执行解密
+        function performDecryption() {
+            const inputText = document.getElementById('inputText');
+            const outputText = document.getElementById('outputText');
+            
+            try {
+                // 执行解密
+                const decryptedText = atbashDecrypt(inputText.value);
+                
+                // 更新输出
+                outputText.value = decryptedText;
+                
+            } catch (error) {
+                // 显示错误状态
+                console.error('解密错误:', error);
+                outputText.value = '解密过程中发生错误：' + error.message;
+            }
+        }
+        // 绑定清空输入按钮事件
+        document.getElementById('clearInput').addEventListener('click', clearInput);
+        // 绑定清空输出按钮事件
+        document.getElementById('clearOutput').addEventListener('click', clearOutput);
+        // 绑定解密按钮事件
+        document.getElementById('decryptBtn').addEventListener('click', performDecryption);
+
+        
+
+    </script>
+</body>
+
+</html>
